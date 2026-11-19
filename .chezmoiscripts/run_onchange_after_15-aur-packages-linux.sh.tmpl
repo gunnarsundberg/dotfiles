@@ -1,4 +1,4 @@
-{{ if eq .chezmoi.os "linux" -}}
+{{ if and (eq .chezmoi.os "linux") (has (index .chezmoi.osRelease "id") (list "arch" "cachyos")) -}}
 #!/bin/sh
 set -eu
 # AUR package data: {{ printf "%q" (index .packages.linux.roles .role "aur") | sha256sum }}

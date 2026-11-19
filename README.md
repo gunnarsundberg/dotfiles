@@ -1,6 +1,6 @@
 # Gunnar's dotfiles
 
-This repository is a [chezmoi](https://www.chezmoi.io/) source directory. It manages user-level configuration shared between macOS and Linux, with machine role (`personal` or `work`) separate from OS. Chezmoi detects the OS; role, Git identity, and hardware capabilities are local machine data, not repository-wide settings.
+This repository is a [chezmoi](https://www.chezmoi.io/) source directory shared between macOS and Linux. Chezmoi detects the OS and Linux distribution; the machine role (`personal` or `work`), Git identity, and feature flags are local machine data.
 
 ## Bootstrap
 
@@ -11,13 +11,13 @@ chezmoi init <repo-url>
 chezmoi apply
 ```
 
-On first use, `.chezmoi.toml.tmpl` prompts for role, Git email, SSH signing key, and whether the machine has Apple T2 hardware. Leave the signing-key value blank if SSH signing is not configured; Git signing is then disabled. Prompts populate local chezmoi data. To review or change those values later, edit `~/.config/chezmoi/chezmoi.toml`, then run `chezmoi apply`.
+On first use, `.chezmoi.toml.tmpl` prompts for role, Git email, SSH signing key, Apple T2 hardware, and whether the machine is headless. Leave the signing key blank to disable signing. Set `features.headless = true` for a machine without a desktop session, such as a Coder workspace. Existing configs without this setting are treated as desktop configs. To change it, edit `[data.features]` in `~/.config/chezmoi/chezmoi.toml`, then run `chezmoi apply`.
 
-The package hooks run after chezmoi deploys its files and fingerprint active package selections, so package-list changes rerun installation. On macOS the standard hook runs `brew bundle`; on Linux one hook installs Arch repository packages with `pacman`, and a separate hook installs role-specific AUR packages with Shelly. CachyOS includes Shelly. Linux installs Monaspace’s Neon Nerd Font variant from Arch Extra; Ghostty selects its `MonaspiceNe Nerd Font Mono` family name, while macOS installs the `font-monaspace-nf` Homebrew cask. Install or bootstrap chezmoi itself before the first apply.
+Package hooks run after chezmoi deploys its files. macOS uses `brew bundle`; Arch and CachyOS use `pacman` plus Shelly for AUR packages. Ubuntu uses apt for CLI packages and checksum-pinned upstream releases for Neovim and `jj`. Headless machines omit desktop packages, desktop configuration, and desktop service activation.
 
-Node.js is installed through `fnm` on both platforms, and `fnm` selects the current LTS version. npm is used only from that fnm-managed Node installation; no system npm package is installed. The user-tool hook installs agent-browser on work profiles only, Oh My Pi (`omp`), GrepAI, Herdr, and Crit on Linux; macOS installs OMP, GrepAI, Herdr, and Crit from Homebrew. A dedicated hook installs Helm Diff v3.15.15 from its GPG-verified release on Linux and macOS because Helm Diff is a Helm plugin rather than a normal package in the shared package manifests, and pinning plus key verification avoids an unsigned mutable plugin install. OMP configuration is deployed from `dot_omp`, including design-discovery, debugging, TDD, verification, Herdr, and Crit skills plus role-aware MCP servers. Chrome DevTools, the Fastly internal marketplace, Google Workspace MCP, and Atlassian MCP are work-only.
+macOS and Arch/CachyOS install Node through `fnm` and install the pinned, GPG-verified Helm Diff plugin. The work `agent-browser` installer uses the `fnm`-managed npm. Ubuntu does not provision Node, `agent-browser`, Chrome DevTools MCP, or Helm Diff. On Linux the user-tools hook installs Oh My Pi (`omp`), GrepAI, Herdr, and Crit; macOS installs them through Homebrew. OMP config is deployed from `dot_omp`.
 
-On Linux personal machines, the user-tool hook installs Proton Pass CLI into `~/.local/bin`. After applying, authenticate once and enable its user service:
+On desktop Linux personal machines, the user-tool hook installs Proton Pass CLI into `~/.local/bin`. After applying, authenticate once and enable its user service:
 
 ```sh
 pass-cli login
@@ -26,7 +26,17 @@ systemctl --user enable --now proton-pass-ssh-agent.service
 
 Fish exports `SSH_AUTH_SOCK="$HOME/.ssh/proton-pass-agent.sock"`; the systemd service creates that socket. On macOS, the existing LaunchAgent starts process-compose with the same socket path.
 
-Tailscale is included in the personal package profile on both platforms. On CachyOS, after applying, enable and start the system daemon once:
+### Ubuntu work workspace
+
+Install chezmoi first. Initialize from this repo, choose `work` and `headless`, leave T2 off, and leave the signing key blank unless an SSH signer is already available. Preview with `chezmoi apply --dry-run --verbose`, then run `chezmoi apply`. The Ubuntu package hook uses `sudo -n` for missing apt packages and puts Neovim and `jj` in `~/.local/bin`. Fish adds that directory to PATH; non-interactive launchers can use `~/.local/bin/nvim` explicitly.
+
+On headless machines public GitHub URLs stay on HTTPS. Work organization URLs still use SSH. From the Mac, use `ssh -A coder.h2o-dev` when private Git access is needed; no private key or local agent socket path is copied into the workspace. Headless work machines do not auto-enroll in the private OMP marketplace. If needed, run `~/.local/bin/omp plugin marketplace add fastly/agent-skills-internal` from an authenticated session.
+
+The host dotfiles don't install project-specific language servers or build dependencies into containers. For H2O, install the language servers in the same environment that provides the compiler, generated headers, and compilation database.
+
+### Personal Tailscale setup
+
+Tailscale is included in the macOS and Arch/CachyOS personal package profiles. On CachyOS, after applying, enable and start the system daemon once:
 
 ```sh
 sudo systemctl enable --now tailscaled
@@ -40,7 +50,7 @@ Verify connectivity with `tailscale status`. On CachyOS, `systemctl is-enabled t
 
 ## T2 Linux setup
 
-When `features.t2` is enabled on Linux, the pacman manifest installs `tiny-dfr` and `t2fanrd`; use a pacman repository that provides these T2 packages (CachyOS does). The `tiny-dfr` package starts its system service from udev when the Touch Bar devices appear, so no Niri startup entry or manual service enablement is needed.
+When `features.t2` is enabled on Arch/CachyOS, the pacman manifest installs `tiny-dfr` and `t2fanrd`; use a repository that provides these T2 packages (CachyOS does). The `tiny-dfr` package starts its system service from udev when the Touch Bar devices appear, so no Niri startup entry or manual service enablement is needed.
 
 After applying on a T2 Linux machine, enable the fan controller once:
 
@@ -101,9 +111,9 @@ dot_omp/private_agent/         # private OMP configuration, MCP servers, and nat
 private_Library/LaunchAgents/    # macOS-only LaunchAgents
 ```
 
-The Niri and Noctalia files were imported from the current Linux desktop. `.chezmoiignore.tmpl` excludes them from Darwin, excludes Homebrew files and LaunchAgents outside Darwin, and excludes the pacman manifest outside Linux. T2-specific keybindings and Noctalia backlight configuration are conditional on local `features.t2` data. T2 Linux packages are also hardware-gated; `tiny-dfr` starts through package-provided udev/systemd rules, while `t2fanrd` requires one-time service enablement. The Linux agent service is only deployed for personal-role machines; macOS keeps its LaunchAgent and process-compose configuration. Tailscale is installed only for personal-role machines, with CachyOS's system service enabled manually as documented above and macOS startup managed through Login Items.
+Niri and Noctalia are Linux desktop configuration. Homebrew files are Darwin-only, LaunchAgents are Darwin desktop-only, and the pacman manifest is Arch/CachyOS-only. T2-specific controls and Linux packages use `features.t2` independently of the desktop profile. Tailscale is a personal-role package; on CachyOS, enable its system service as documented above.
 
-On personal Linux machines, the user-tools hook installs Vicinae under `~/.local` using the upstream installer and enables its systemd user service for `graphical-session.target`; the service restarts automatically. Niri binds `Mod+Space` to Vicinae, while Noctalia's built-in launcher remains on `Mod+CTRL+Return`. The service PATH includes fnm's default Node runtime.
+On personal Linux desktops, the user-tools hook installs Vicinae under `~/.local` and enables its systemd user service for `graphical-session.target`. Niri binds `Mod+Space` to Vicinae, while Noctalia's built-in launcher remains on `Mod+CTRL+Return`. The service PATH includes fnm's default Node runtime.
 
 Mosh is included in personal Linux and macOS package lists. On `mbp-cachy`, Tailscale SSH handles its SSH bootstrap, and UFW permits TCP 22 plus UDP 60000–61000 only on `tailscale0`; the OpenSSH daemon remains disabled. Headscale's SSH policy allows the `gunnar` user from `gunnar@` devices to this tagged host, without changing the tailnet's allow-all node traffic.
 On GrapheneOS, install Mosh in Termux with `pkg install mosh`, connect Tailscale to the same Headscale tailnet, then run `mosh gunnar@mbp-cachy`.

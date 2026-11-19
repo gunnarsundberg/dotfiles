@@ -33,8 +33,10 @@
 	gpgSign = false
 {{ end }}
 
+{{ if not (dig "headless" false .features) }}
 [url "ssh://git@github.com/"]
 	insteadOf = "https://github.com/"
+{{ end }}
 {{ if eq .role "work" }}
 [url "git@github.com:fastly"]
 	insteadof = https://github.com/fastly

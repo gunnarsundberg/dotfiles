@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
+{{ $headless := dig "headless" false .features -}}
 
-{{ if and (eq .chezmoi.os "linux") (eq .role "personal") }}
+{{ if and (not $headless) (eq .chezmoi.os "linux") (eq .role "personal") }}
 if [ ! -x "{{ .chezmoi.homeDir }}/.local/bin/pass-cli" ]; then
     echo "Installing Proton Pass CLI..."
     curl -fsSL https://proton.me/download/pass-cli/install.sh | PROTON_PASS_CLI_INSTALL_DIR="{{ .chezmoi.homeDir }}/.local/bin" bash
@@ -47,7 +48,7 @@ if ! command -v crit >/dev/null 2>&1 && [ ! -x "{{ .chezmoi.homeDir }}/.local/bi
 fi
 {{ end }}
 
-{{ if and (eq .chezmoi.os "linux") (eq .role "personal") }}
+{{ if and (not $headless) (eq .chezmoi.os "linux") (eq .role "personal") }}
 VICINAE="{{ .chezmoi.homeDir }}/.local/bin/vicinae"
 if [ ! -x "$VICINAE" ]; then
     echo "Installing Vicinae..."
@@ -57,13 +58,13 @@ systemctl --user daemon-reload
 systemctl --user enable --now vicinae.service
 {{ end }}
 
-{{ if eq .role "work" }}
+{{ if and (eq .role "work") (ne (index .chezmoi.osRelease "id") "ubuntu") }}
 AGENT_BROWSER="{{ .chezmoi.homeDir }}/.local/share/fnm/aliases/default/bin/agent-browser"
 if [ ! -x "$AGENT_BROWSER" ]; then
     echo "Installing agent-browser through fnm-managed npm..."
     fnm exec --using=default npm install -g agent-browser
 fi
-{{ else }}
+{{ else if ne .role "work" }}
 AGENT_BROWSER="{{ .chezmoi.homeDir }}/.local/share/fnm/aliases/default/bin/agent-browser"
 if [ -x "$AGENT_BROWSER" ]; then
     echo "Removing agent-browser from personal profile..."

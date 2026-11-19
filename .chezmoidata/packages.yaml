@@ -44,10 +44,11 @@ packages:
           - docker-credential-helper
           - mosh
         cask:
+          - tailscale
+        desktopCask:
           - thunderbird
           - proton-mail-bridge
           - element
-          - tailscale
       work:
         formula:
           - hashicorp/tap/vault
@@ -63,23 +64,26 @@ packages:
           - 1password-cli
           - gcloud-cli
           - antigravity-cli
+        desktopCask:
           - blackhole-2ch
 
   linux:
     pacman:
-      - gnome-keyring
-      - libsecret
       - fnm
       - kubectl
+    desktopPacman:
+      - gnome-keyring
+      - libsecret
       - ghostty
       - otf-monaspace-nerd
     roles:
       personal:
-        pacman:
-          - thunderbird
+        desktopPacman:
           - protonmail-bridge
-          - tailscale
+          - thunderbird
           - element-desktop
+        pacman:
+          - tailscale
           - helmfile
           - curl
           - jq
@@ -88,8 +92,31 @@ packages:
           - jellyfin-tui
       work:
         pacman: []
+        desktopPacman: []
         aur: []
     t2:
       pacman:
         - tiny-dfr
         - t2fanrd
+
+  ubuntu:
+    apt:
+      - bat
+      - ca-certificates
+      - curl
+      - direnv
+      - eza
+      - fd-find
+      - fish
+      - fzf
+      - git
+      - ripgrep
+      - zoxide
+    neovim:
+      version: v0.12.6
+      amd64: 474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87
+      arm64: 8f1f64a0bdb97247034038c3823c6cbad5bdf9ecd5751b85494b71c3ee04c815
+    jujutsu:
+      version: v0.47.1
+      amd64: d4b657f622ee50929c8916466dfa3d6a6c17a0a32b50e7b2c793707ec9ebcad7
+      arm64: 0f300e1576de8dabe0a9dedf0b87ae44f8accea5cf54d9a342a51061c1fb1bcd

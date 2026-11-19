@@ -1,4 +1,10 @@
 #!/bin/sh
+set -eu
+{{ if eq (index .chezmoi.osRelease "id") "ubuntu" -}}
+if command -v go >/dev/null 2>&1; then
+    exit 0
+fi
+{{ end -}}
 GO_VERSION="1.27.3"
 PLATFORM="{{ .chezmoi.os }}-{{ .chezmoi.arch }}"
 TARBALL="go${GO_VERSION}.${PLATFORM}.tar.gz"
@@ -9,6 +15,7 @@ if "{{ .chezmoi.homeDir }}/.local/go/bin/go" version 2>/dev/null | grep -q "go${
   exit 0
 fi
 
+mkdir -p "$INSTALL_DIR"
 curl -fsSL -O "https://go.dev/dl/${TARBALL}"
 rm -rf "$INSTALL_DIR/go"
 tar -C "$INSTALL_DIR" -xzf "$TARBALL"

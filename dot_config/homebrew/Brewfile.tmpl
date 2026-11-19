@@ -19,8 +19,13 @@ brew "{{ . }}"
 brew "{{ . }}"
 {{ end }}
 
+{{ if not (dig "headless" false .features) }}
 {{ range .packages.darwin.cask }}
 cask "{{ . }}"
+{{ end }}
+{{ range index .packages.darwin.roles .role "desktopCask" }}
+cask "{{ . }}"
+{{ end }}
 {{ end }}
 {{ range index .packages.darwin.roles .role "cask" }}
 cask "{{ . }}"
