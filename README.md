@@ -78,6 +78,8 @@ Commit `.envrc` only for non-secret setup. For machine-local values, add `.env.l
 
 ## Structure
 
+Git and Jujutsu use the same name from `.chezmoidata/identity.toml` and the same machine-local `email` from chezmoi.
+
 ```text
 .chezmoi.toml.tmpl              # local role, Git identity, hardware prompts
 .chezmoiignore.tmpl             # OS/role-specific deployment exclusions

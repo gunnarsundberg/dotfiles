@@ -44,7 +44,7 @@
 
 [user]
 	email = {{ .email | quote }}
-	name = "Gunnar Sundberg"
+	name = {{ .identity.name | quote }}
 {{ if .gitSigningKey }}
 	signingKey = {{ .gitSigningKey | quote }}
 {{ end }}
