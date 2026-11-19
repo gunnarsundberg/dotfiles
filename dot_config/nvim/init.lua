@@ -118,7 +118,7 @@ map('n', '<leader>e', ":Oil<CR>")
 
 -- lsp
 --
-vim.lsp.enable({ "lua_ls", "gopls", "jsonls", "templ", "clangd" })
+vim.lsp.enable({ "lua_ls", "gopls", "jsonls", "templ", "clangd", "rust_analyzer" })
 
 -- Format on Save
 vim.api.nvim_create_autocmd("BufWritePre", {
