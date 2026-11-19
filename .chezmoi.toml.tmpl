@@ -4,6 +4,8 @@
 {{- $t2 := promptBoolOnce . "features.t2" "Is this machine an Apple T2 Mac?" -}}
 {{- $headless := promptBoolOnce . "features.headless" "Is this a headless machine?" -}}
 
+sourceDir = {{ .chezmoi.sourceDir | quote }}
+
 [data]
 role = {{ $role | quote }}
 email = {{ $email | quote }}

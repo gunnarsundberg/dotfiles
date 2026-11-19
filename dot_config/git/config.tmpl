@@ -37,7 +37,7 @@
 [url "ssh://git@github.com/"]
 	insteadOf = "https://github.com/"
 {{ end }}
-{{ if eq .role "work" }}
+{{ if and (eq .role "work") (ne (env "CODER") "true") }}
 [url "git@github.com:fastly"]
 	insteadof = https://github.com/fastly
 [url "git@github.com:signalsciences"]

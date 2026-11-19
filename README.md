@@ -30,9 +30,21 @@ Fish exports `SSH_AUTH_SOCK="$HOME/.ssh/proton-pass-agent.sock"`; the systemd se
 
 Install chezmoi first. Initialize from this repo, choose `work` and `headless`, leave T2 off, and leave the signing key blank unless an SSH signer is already available. Preview with `chezmoi apply --dry-run --verbose`, then run `chezmoi apply`. The Ubuntu package hook uses `sudo -n` for missing apt packages and puts Neovim and `jj` in `~/.local/bin`. Fish adds that directory to PATH; non-interactive launchers can use `~/.local/bin/nvim` explicitly.
 
-On headless machines public GitHub URLs stay on HTTPS. Work organization URLs still use SSH. From the Mac, use `ssh -A coder.h2o-dev` when private Git access is needed; no private key or local agent socket path is copied into the workspace. Headless work machines do not auto-enroll in the private OMP marketplace. If needed, run `~/.local/bin/omp plugin marketplace add fastly/agent-skills-internal` from an authenticated session.
+On headless machines public GitHub URLs stay on HTTPS. Outside Coder, work organization URLs still use the work SSH rewrites. On Coder, preserve the workspace's Git routing so provider authentication can handle HTTPS. If a command needs your Mac's SSH agent, connect with `coder ssh -A <workspace>`; no private key or local agent socket path is copied into the workspace. Headless work machines do not auto-enroll in the private OMP marketplace. If needed, run `~/.local/bin/omp plugin marketplace add fastly/agent-skills-internal` from an authenticated session.
 
 The host dotfiles don't install project-specific language servers or build dependencies into containers. For H2O, install the language servers in the same environment that provides the compiler, generated headers, and compilation database.
+
+### Coder dotfiles bootstrap
+
+From inside an Ubuntu Coder workspace, run:
+
+```sh
+DOTFILES_EMAIL='you@example.com' coder dotfiles --yes https://github.com/gunnarsundberg/dotfiles.git
+```
+
+Coder clones the repo and runs `install.sh`. The hook installs a checksum-pinned chezmoi if necessary, initializes the `work`/headless profile with signing disabled, and applies it from Coder's checkout. Set `DOTFILES_DRY_RUN=1` on the first invocation to initialize chezmoi and preview the apply without deploying files or running provisioning hooks. Rerun without the dry-run flag to apply; subsequent runs preserve the initialized identity and don't require `DOTFILES_EMAIL`. An existing chezmoi config that points at another checkout or selects another profile is not overwritten.
+
+If the workspace template supports a dotfiles startup hook, supply the public repo URL and make `DOTFILES_EMAIL` available to the first run. Otherwise, rerun the command manually to pull and apply updates. This setup does not require the Mac's SSH agent or clone any private project repos.
 
 ### Personal Tailscale setup
 

@@ -1,5 +1,6 @@
 README.md
 .gitignore
+install.sh
 
 {{ $headless := dig "headless" false .features }}
 {{ $arch := and (eq .chezmoi.os "linux") (has (index .chezmoi.osRelease "id") (list "arch" "cachyos")) }}
