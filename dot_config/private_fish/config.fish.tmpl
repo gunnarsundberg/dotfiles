@@ -31,6 +31,10 @@ set -gx VISUAL nvim
 set -gx GIT_EDITOR nvim
 fish_add_path --path "$HOME/.local/bin"
 
+if test -x /Applications/Obsidian.app/Contents/MacOS/Obsidian
+    fish_add_path --path --append /Applications/Obsidian.app/Contents/MacOS
+end
+
 status is-login; and begin
     # Login shell initialisation
 end
