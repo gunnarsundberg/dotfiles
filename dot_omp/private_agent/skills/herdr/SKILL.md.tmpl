@@ -5,17 +5,53 @@ description: Use when a long-running process/agent benefits from visible, attach
 
 # Herdr workflows
 
-## Check availability
+## Identify the session
 
-Before controlling Herdr, verify that this OMP session was launched by Herdr:
+- Desktop: nonempty `HC_TERMINAL_ID` identifies this terminal in `herdr-core`.
+  Use `hc` for terminal/worker operations and `herdr-app` for window layout.
+- TUI: `HERDR_ENV=1` identifies a TUI session. Use `herdr` and the TUI workflow below.
+- Neither: do not control a session from outside it. Use available OMP tools instead.
+
+## Desktop: inspect and run work without stealing focus
 
 ```bash
-test "${HERDR_ENV:-}" = 1
+hc get "$HC_TERMINAL_ID"
+herdr-app status
+herdr-app ls
 ```
 
-If the check fails, do not control a Herdr session from outside it. Explain the limitation and use available OMP tools instead. Use `herdr --help` when command syntax is unclear; the installed CLI is authoritative.
+Use the caller terminal's `herdr.space` label and confirm the space and machine
+in `herdr-app ls`. Do not assume the focused space owns the caller. Use
+`herdr-app commands` for the installed window command contract.
 
-## Inspect before acting
+For a visible task, create a tab in that space without taking focus:
+
+```bash
+herdr-app do tab.new '{"space":"<space-id>","name":"worker","folder":"<absolute-cwd>","focus":false}'
+```
+
+Resolve the new terminal address from `herdr-app ls` before sending it a
+command with `hc send <terminal> '<command>'`. Read it with `hc read <terminal>`;
+`hc wait <terminal> --output '<ready-text>'` only matches new output and a
+timeout is not proof of failure. Do not split the user's active pane to run
+background work: the Desktop split command does not offer a no-focus flag.
+
+For a persistent interactive OMP helper, start a child from your terminal:
+
+```bash
+hc run --bg --name worker --cwd '<absolute-cwd>' omp
+hc wait <worker-address>
+hc send <worker-address> '<scoped task>'
+hc read <worker-address> --lines 80
+```
+
+Use the address returned by `hc run` and inspect startup with `hc read` if
+the worker does not become idle. Use `--on` when targeting another machine;
+the path and command must exist there. Helpers are attached through the
+Agents panel and normally end with their parent. Do not stop or restart
+the core, or alter user-created tabs and terminals.
+
+## TUI: inspect before acting
 
 ```bash
 herdr status

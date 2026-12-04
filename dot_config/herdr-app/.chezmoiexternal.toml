@@ -1,0 +1,7 @@
+# Upstream mod code is executable and hot-reloads. Update the commit and checksum deliberately.
+["mods"]
+    type = "archive"
+    url = "https://codeload.github.com/sebcbi1/herdr-app-jj/tar.gz/1ffdc17f5f36b50f3ee502fadf5abf3f4742c1fd"
+    checksum.sha256 = "6c21936b3ccb61e85891064fc369bad743c0e3758f218b26422e78c721f8bff3"
+    stripComponents = 2
+    include = ["*/mods/**"]
