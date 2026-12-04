@@ -1,0 +1,59 @@
+{{ if eq (index .chezmoi.osRelease "id") "ubuntu" -}}
+#!/bin/sh
+set -eu
+
+missing=""
+for package in {{ range .packages.ubuntu.apt }}{{ . }} {{ end }}; do
+    if [ "$(dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null)" != installed ]; then
+        missing="$missing $package"
+    fi
+done
+if [ -n "$missing" ]; then
+    sudo -n apt-get update
+    # The package names are a whitespace-separated list from packages.yaml.
+    sudo -n apt-get install -y $missing
+fi
+
+case {{ .chezmoi.arch | quote }} in
+    amd64) nvim_arch=x86_64; jj_arch=x86_64 ;;
+    arm64) nvim_arch=arm64; jj_arch=aarch64 ;;
+    *) echo "Unsupported Ubuntu architecture: {{ .chezmoi.arch }}" >&2; exit 1 ;;
+esac
+
+bin="$HOME/.local/bin"
+opt="$HOME/.local/opt"
+nvim_version={{ .packages.ubuntu.neovim.version | quote }}
+jj_version={{ .packages.ubuntu.jujutsu.version | quote }}
+nvim_dir="$opt/nvim-$nvim_version"
+jj_dir="$opt/jj-$jj_version"
+mkdir -p "$bin" "$opt"
+tmp=$(mktemp -d "$opt/.dotfiles.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+
+fetch_release() {
+    curl -fsSL "$1" -o "$tmp/release.tar.gz"
+    printf '%s  %s\n' "$2" "$tmp/release.tar.gz" | sha256sum --check
+}
+
+if [ ! -x "$nvim_dir/bin/nvim" ]; then
+    nvim_asset="nvim-linux-$nvim_arch"
+    fetch_release "https://github.com/neovim/neovim/releases/download/$nvim_version/$nvim_asset.tar.gz" {{ index .packages.ubuntu.neovim .chezmoi.arch | quote }}
+    tar -xzf "$tmp/release.tar.gz" -C "$tmp"
+    mv "$tmp/$nvim_asset" "$nvim_dir"
+fi
+if [ ! -x "$jj_dir/jj" ]; then
+    fetch_release "https://github.com/jj-vcs/jj/releases/download/$jj_version/jj-$jj_version-$jj_arch-unknown-linux-musl.tar.gz" {{ index .packages.ubuntu.jujutsu .chezmoi.arch | quote }}
+    mkdir "$tmp/jj"
+    tar -xzf "$tmp/release.tar.gz" -C "$tmp/jj"
+    mv "$tmp/jj" "$jj_dir"
+fi
+ln -sfn "$nvim_dir/bin/nvim" "$bin/nvim"
+ln -sfn "$jj_dir/jj" "$bin/jj"
+# Ubuntu ships these executables under alternate names.
+for pair in fd:fdfind bat:batcat; do
+    link="$bin/${pair%:*}"
+    if [ ! -e "$link" ] && [ ! -L "$link" ]; then
+        ln -s "/usr/bin/${pair#*:}" "$link"
+    fi
+done
+{{ end -}}

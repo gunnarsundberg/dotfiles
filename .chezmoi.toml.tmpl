@@ -2,6 +2,9 @@
 {{- $email := promptStringOnce . "email" "Git email" "gunnarsundberg@pm.me" -}}
 {{- $signingKey := promptStringOnce . "gitSigningKey" "Git SSH signing key (public key or path; leave blank to disable signing)" "" -}}
 {{- $t2 := promptBoolOnce . "features.t2" "Is this machine an Apple T2 Mac?" -}}
+{{- $headless := promptBoolOnce . "features.headless" "Is this a headless machine?" -}}
+
+sourceDir = {{ .chezmoi.sourceDir | quote }}
 
 [data]
 role = {{ $role | quote }}
@@ -10,3 +13,4 @@ gitSigningKey = {{ $signingKey | quote }}
 
 [data.features]
 t2 = {{ $t2 }}
+headless = {{ $headless }}

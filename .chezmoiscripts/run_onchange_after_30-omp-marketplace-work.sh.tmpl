@@ -1,4 +1,4 @@
-{{- if eq .role "work" -}}
+{{- if and (eq .role "work") (not (dig "headless" false .features)) -}}
 #!/bin/sh
 set -eu
 {{ if eq .chezmoi.os "darwin" -}}

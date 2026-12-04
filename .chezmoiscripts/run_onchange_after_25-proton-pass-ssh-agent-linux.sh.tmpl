@@ -1,4 +1,4 @@
-{{ if and (eq .chezmoi.os "linux") (eq .role "personal") -}}
+{{ if and (not (dig "headless" false .features)) (eq .chezmoi.os "linux") (eq .role "personal") -}}
 #!/bin/sh
 set -eu
 # Proton Pass SSH agent service: {{ include "dot_config/systemd/user/proton-pass-ssh-agent.service.tmpl" | sha256sum }}

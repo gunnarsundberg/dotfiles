@@ -1,8 +1,8 @@
 #:schema https://docs.jj-vcs.dev/latest/config-schema.json
 
 [user]
-name = "gunnar"
-email = "gunnarsundberg@pm.me"
+name = {{ .identity.name | quote }}
+email = {{ .email | quote }}
 
 [aliases]
 # Rebase my own in-progress stacks onto the latest trunk after `jj git fetch`.

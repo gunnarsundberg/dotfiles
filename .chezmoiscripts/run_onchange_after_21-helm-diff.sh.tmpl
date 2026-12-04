@@ -1,4 +1,4 @@
-{{ if or (eq .chezmoi.os "linux") (eq .chezmoi.os "darwin") -}}
+{{ if or (eq .chezmoi.os "darwin") (and (eq .chezmoi.os "linux") (has (index .chezmoi.osRelease "id") (list "arch" "cachyos"))) -}}
 #!/bin/sh
 set -eu
 

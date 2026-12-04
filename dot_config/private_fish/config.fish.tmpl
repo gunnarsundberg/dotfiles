@@ -2,7 +2,7 @@
 source /usr/share/cachyos-fish-config/cachyos-config.fish
 {{ end }}
 
-{{ if eq .role "personal" }}
+{{ if and (eq .role "personal") (not (dig "headless" false .features)) }}
 # Use the persistent desktop Secret Service for Proton Pass sessions.
 set -gx PROTON_PASS_LINUX_KEYRING dbus
 # Match the Proton Pass SSH agent socket managed by the user service.
@@ -29,14 +29,13 @@ end
 set -gx EDITOR nvim
 set -gx VISUAL nvim
 set -gx GIT_EDITOR nvim
+fish_add_path --path "$HOME/.local/bin"
 
 status is-login; and begin
     # Login shell initialisation
 end
 
 status is-interactive; and begin
-    fish_add_path "$HOME/.local/bin"
-
     if command -q zoxide
         zoxide init fish | source
     end

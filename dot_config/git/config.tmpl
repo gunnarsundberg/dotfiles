@@ -33,9 +33,11 @@
 	gpgSign = false
 {{ end }}
 
+{{ if not (dig "headless" false .features) }}
 [url "ssh://git@github.com/"]
 	insteadOf = "https://github.com/"
-{{ if eq .role "work" }}
+{{ end }}
+{{ if and (eq .role "work") (ne (env "CODER") "true") }}
 [url "git@github.com:fastly"]
 	insteadof = https://github.com/fastly
 [url "git@github.com:signalsciences"]
@@ -44,7 +46,7 @@
 
 [user]
 	email = {{ .email | quote }}
-	name = "Gunnar Sundberg"
+	name = {{ .identity.name | quote }}
 {{ if .gitSigningKey }}
 	signingKey = {{ .gitSigningKey | quote }}
 {{ end }}
