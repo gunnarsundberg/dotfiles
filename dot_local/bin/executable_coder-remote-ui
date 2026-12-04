@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# -lt 2 ]]; then
+    printf 'Usage: %s <ssh-host> <remote-checkout> [remote-editor [editor-args...]] [-- initial-files...]\n' "$0" >&2
+    exit 2
+fi
+host=$1
+checkout=$2
+shift 2
+
+# SSH runs a command string through the workspace shell.
+quote() { printf "'%s'" "${1//\'/\'\\\'\'}"; }
+command="bash -s -- $(quote "$checkout")"
+for arg in "$@"; do command+=" $(quote "$arg")"; done
+remote_socket=$(ssh -aT -o ConnectTimeout=10 -- "$host" "$command" <<'REMOTE'
+set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"
+case $1 in
+    /*) cd -- "$1" ;;
+    *) cd -- "$HOME/$1" ;;
+esac
+shift
+editor=()
+while [[ $# -gt 0 && $1 != -- ]]; do
+    editor+=("$1")
+    shift
+done
+if [[ $# -gt 0 ]]; then shift; fi
+if [[ ${#editor[@]} -eq 0 ]]; then editor=(nvim); fi
+checkout=$(pwd -P)
+umask 077
+dir="$HOME/.cache/coder-remote-ui"
+mkdir -p -m 700 "$dir"
+key=$(printf '%s\0' "$checkout" "${editor[@]}" | sha256sum)
+stem="$dir/${key:0:16}"
+socket="$stem.sock"
+
+# Concurrent connections share one editor, but the editor must not keep the lock.
+exec 9>"$stem.lock"
+flock 9
+probe() { timeout 1 nvim --server "$socket" --remote-expr 'getpid()' >/dev/null 2>&1; }
+ready() { [[ -S "$socket" ]] && probe; }
+if ready; then
+    :
+else
+    status=$?
+    if [[ $status -eq 124 ]]; then
+        printf 'Existing editor at %s is not responding.\n' "$socket" >&2
+        exit 1
+    fi
+    nohup "${editor[@]}" --headless --listen "$socket" --cmd 'let g:clipboard = "osc52"' -- "$@" \
+        </dev/null >"$stem.log" 2>&1 9>&- &
+    pid=$!
+    for ((attempt=0; attempt<60; attempt++)); do
+        if ready; then break; fi
+        if ! kill -0 "$pid" 2>/dev/null; then break; fi
+        sleep .25
+    done
+    if ! ready; then
+        printf 'Could not start Neovim for %s (log: %s).\n' "$checkout" "$stem.log" >&2
+        tail -20 "$stem.log" >&2
+        exit 1
+    fi
+fi
+printf '%s\n' "$socket"
+REMOTE
+)
+
+umask 077
+local_dir=$(mktemp -d /tmp/coder-ui.XXXXXX)
+control="$local_dir/control"
+cleanup() {
+    if [[ -S "$control" ]]; then ssh -S "$control" -O exit -- "$host" >/dev/null 2>&1 || true; fi
+    rm -rf -- "$local_dir"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+ssh -afNT -o ConnectTimeout=10 -o ExitOnForwardFailure=yes -o ControlPersist=no \
+    -M -S "$control" -L "$local_dir/ui.sock:$remote_socket" -- "$host"
+nvim --server "$local_dir/ui.sock" --remote-ui
