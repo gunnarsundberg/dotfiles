@@ -15,10 +15,10 @@ repo=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 bin="$HOME/.local/bin"
 export PATH="$bin:$PATH"
 if ! command -v chezmoi >/dev/null 2>&1; then
-    version=2.74.1
+    version=2.74.2
     case $(uname -m) in
-        x86_64) arch=amd64; checksum=ae01c66b1a6dbf563667c63fbbd9986b3cfa3c98dd266ddee732f63e8af2e9d1 ;;
-        aarch64) arch=arm64; checksum=8c62619c4303770342e7c7e75d168b6cc6efee4ad5e4b994980de7cf794d68e2 ;;
+        x86_64) arch=amd64; checksum=5f2024119a1860f18f2243b892dd43a79f0fefe2ebef9786ee143f4d5fd69ccb ;;
+        aarch64) arch=arm64; checksum=bb1521dd02aff3967d61937213110e79ddd6e181e0856cf51e80dba01fda245f ;;
         *) echo 'Unsupported architecture for chezmoi.' >&2; exit 1 ;;
     esac
     asset="chezmoi_${version}_linux_${arch}.tar.gz"

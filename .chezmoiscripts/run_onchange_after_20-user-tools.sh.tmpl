@@ -76,7 +76,7 @@ fi
 if ! command -v dagger >/dev/null 2>&1; then
     echo "Installing Dagger..."
     mkdir -p "{{ .chezmoi.homeDir }}/.local/bin"
-    curl -fsSL https://dl.dagger.io/dagger/install.sh | DAGGER_VERSION=0.21.9 BIN_DIR="{{ .chezmoi.homeDir }}/.local/bin" sh
+    curl -fsSL https://dl.dagger.io/dagger/install.sh | DAGGER_VERSION=0.21.12 BIN_DIR="{{ .chezmoi.homeDir }}/.local/bin" sh
 fi
 {{ end }}
 
