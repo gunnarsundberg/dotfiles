@@ -1,12 +1,15 @@
 tap "yoanbernabeu/tap", trusted: true
-tap "f1bonacc1/tap", trusted: true
 tap "can1357/tap", trusted: true
 {{ if eq .role "personal" }}
 tap "protonpass/tap", trusted: true
+{{ if not (dig "headless" false .features) }}
+tap "f1bonacc1/tap", trusted: true
+{{ end }}
 {{ end }}
 {{ if eq .role "work" }}
 tap "infrahq/tap", trusted: true
 tap "hashicorp/tap", trusted: true
+tap "coder/coder", trusted: true
 {{ end }}
 
 {{ range .packages.common }}
@@ -20,6 +23,12 @@ brew "{{ . }}"
 {{ end }}
 
 {{ if not (dig "headless" false .features) }}
+{{ range index .packages.darwin.roles .role "desktopFormula" }}
+brew "{{ . }}"
+{{ end }}
+{{ if eq .chezmoi.arch "arm64" }}
+cask "herdr-app"
+{{ end }}
 {{ range .packages.darwin.cask }}
 cask "{{ . }}"
 {{ end }}

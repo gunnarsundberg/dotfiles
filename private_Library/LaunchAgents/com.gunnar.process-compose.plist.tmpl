@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+{{ $brewPrefix := ternary "/opt/homebrew" "/usr/local" (eq .chezmoi.arch "arm64") -}}
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
@@ -6,7 +7,7 @@
 	<string>com.gunnar.process-compose</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/usr/local/bin/process-compose</string>
+		<string>{{ $brewPrefix }}/bin/process-compose</string>
 		<string>up</string>
 		<string>-f</string>
 		<string>{{ .chezmoi.homeDir }}/.config/process-compose/process-compose.yaml</string>
@@ -15,7 +16,7 @@
 	<key>EnvironmentVariables</key>
 	<dict>
 		<key>PATH</key>
-		<string>/usr/local/bin:/usr/local/sbin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+		<string>{{ $brewPrefix }}/bin:{{ $brewPrefix }}/sbin:/usr/bin:/bin:/usr/sbin:/sbin</string>
 	</dict>
 	<key>RunAtLoad</key>
 	<true/>
