@@ -360,7 +360,8 @@
                       "lone": true,
                       "header": {
                         "content": {
-                          "mod": "sheet-pane"
+                          "mod": "sheet-side-jj",
+                          "props": { "part": "pane" }
                         },
                         "program_background": true,
                         "height": 32
