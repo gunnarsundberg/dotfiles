@@ -6,6 +6,7 @@
 import { div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { spaces, machines, panes, run, openOverlay, exec, hc, shared, setShared, watchFolder, window, checking, layoutOptions, readTextFile } from "herdr";
+import { jjAhead, jjAt, jjLabel } from "./jj.js";
 
 // Where a space is now: its first terminal's live folder, else where it was made.
 // `ps`: panes(), read once by the caller (each read copies every pane).
@@ -335,11 +336,9 @@ export class SpaceList {
 
   // Adapted from sebcbi1/herdr-app-jj: show @ without snapshotting the checkout.
   async checkJj(cwd, on, gitTop) {
-    const jj = args => exec("jj", ["--ignore-working-copy", "--no-pager", "--color=never", ...args], { cwd, on, timeout: 5000 }).catch(() => null);
-    const result = await jj(["root"]);
-    if (result?.code !== 0) return null;
-    const top = result.stdout.replace(/\r?\n$/, "").replace(/\\/g, "/");
-    if (!top || (gitTop && gitTop.replace(/\\/g, "/").startsWith(`${top}/`))) return null;
+    const workspace = await jjAt(cwd, on, gitTop);
+    if (!workspace) return null;
+    const { top, run } = workspace;
     const pointer = (await readTextFile(`${top}/.jj/repo`, { on }).catch(() => null))?.trim();
     let repo = `${top}/.jj/repo`;
     if (pointer) {
@@ -351,15 +350,9 @@ export class SpaceList {
       }
       repo = parts.join("/");
     }
-    const nearest = "heads(::@ & bookmarks())";
-    const near = await jj(["log", "--no-graph", "-r", nearest, "-T",
-      'if(local_bookmarks.len() == 1, local_bookmarks.map(|b| b.name()).join("")) ++ "\\n"']);
-    const bookmark = near?.code === 0 && /^[^\n]+\n$/.test(near.stdout) ? near.stdout.slice(0, -1) : "";
-    const detail = bookmark
-      ? await jj(["log", "--no-graph", "-r", `${nearest}..@ ~ empty()`, "-T", '"x"'])
-      : await jj(["log", "--no-graph", "-r", "@", "-T", '"@" ++ change_id.shortest(8)']);
-    return { name: base(repo.replace(/\/\.jj\/repo$/, "")), branch: bookmark || (detail?.code === 0 && detail.stdout) || "jj",
-      ahead: bookmark && detail?.code === 0 ? detail.stdout.length : 0,
+    const { branch, bookmark } = await jjLabel(run);
+    return { name: base(repo.replace(/\/\.jj\/repo$/, "")), branch,
+      ahead: bookmark ? await jjAhead(run) : 0,
       behind: 0, repo: JSON.stringify([on, repo]), watchPath: repo, linked: Boolean(pointer), jj: true };
   }
 
