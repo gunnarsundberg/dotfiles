@@ -117,10 +117,10 @@ packages:
       - ripgrep
       - zoxide
     neovim:
-      version: v0.12.6
-      amd64: 474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87
-      arm64: 8f1f64a0bdb97247034038c3823c6cbad5bdf9ecd5751b85494b71c3ee04c815
+      version: v0.12.7
+      amd64: bb488a65a18b75c4bf35f128ac91b962eab845ba0e89685f33609b70f6090a12
+      arm64: 30a7b798b35426f6d3197c6b780f6f3860125c14f8cc12d10df1d43e60aee4eb
     jujutsu:
-      version: v0.47.1
-      amd64: d4b657f622ee50929c8916466dfa3d6a6c17a0a32b50e7b2c793707ec9ebcad7
-      arm64: 0f300e1576de8dabe0a9dedf0b87ae44f8accea5cf54d9a342a51061c1fb1bcd
+      version: v0.48.0
+      amd64: 8b9f6a597d9c06a6e12cc4462438ce0b19c8bf493344423f8d66a099601ffd2e
+      arm64: 70e76772b37f5ef6bab8f896958b9bff9c9ace880b7219f7ca22a31887603dd9
