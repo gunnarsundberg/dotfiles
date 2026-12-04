@@ -23,6 +23,7 @@ packages:
       - fnm
       - gh
       - buf
+      - cmake
       - grepai
       - crit
       - herdr
