@@ -11,6 +11,10 @@ install.sh
 Library
 {{ end }}
 
+{{ if or $headless (ne .chezmoi.os "darwin") (ne .chezmoi.arch "arm64") }}
+.config/herdr-app
+{{ end }}
+
 {{ if ne .chezmoi.os "linux" }}
 .config/systemd/user/vicinae.service.d
 {{ end }}
