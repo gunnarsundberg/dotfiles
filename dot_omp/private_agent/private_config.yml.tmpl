@@ -1,0 +1,11 @@
+theme:
+  dark: titanium
+retry:
+  maxRetries: 3
+setupVersion: 3
+modelRoles:
+  default: {{ if eq .role "work" }}github-copilot/gpt-6.2-sol:medium{{ else }}openai-codex/gpt-6-luna{{ end }}
+dev:
+  autoqaConsent: denied
+update:
+  auto: false
