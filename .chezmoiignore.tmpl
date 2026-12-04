@@ -28,8 +28,9 @@ Library
 .config/systemd/user/proton-pass-ssh-agent.service
 {{ end }}
 
-{{ if eq .chezmoi.os "linux" }}
+{{ if or $headless (ne .chezmoi.os "darwin") (ne .role "personal") }}
 .config/process-compose
+Library/LaunchAgents/com.gunnar.process-compose.plist
 {{ end }}
 
 {{ if $headless }}
@@ -37,11 +38,11 @@ Library
 .config/vicinae
 .config/systemd/user/vicinae.service.d
 .config/omniwm
-.config/process-compose
 .hammerspoon
 Library/LaunchAgents
 {{ end }}
 
 {{ if ne .role "work" }}
 .config/vicinae/settings.json
+.local/bin/coder-remote-ui
 {{ end }}

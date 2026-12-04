@@ -25,7 +25,6 @@ packages:
       - buf
       - grepai
       - crit
-      - process-compose
       - herdr
       - omp
       - kubernetes-cli
@@ -37,6 +36,7 @@ packages:
       - omniwm
       - hammerspoon
       - font-monaspace-nf
+      - obsidian
     roles:
       personal:
         formula:
@@ -45,6 +45,8 @@ packages:
           - mosh
         cask:
           - tailscale
+        desktopFormula:
+          - f1bonacc1/tap/process-compose
         desktopCask:
           - thunderbird
           - proton-mail-bridge
@@ -59,6 +61,7 @@ packages:
           - docker-credential-helper
           - hashicorp/tap/terraform
           - mysql-client@8.4
+          - coder/coder/coder
         cask:
           - claude-code
           - 1password-cli
@@ -66,6 +69,7 @@ packages:
           - antigravity-cli
         desktopCask:
           - blackhole-2ch
+          - coder-desktop
 
   linux:
     pacman:

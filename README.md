@@ -17,6 +17,8 @@ Package hooks run after chezmoi deploys its files. macOS uses `brew bundle`; Arc
 
 macOS and Arch/CachyOS install Node through `fnm` and install the pinned, GPG-verified Helm Diff plugin. The work `agent-browser` installer uses the `fnm`-managed npm. Ubuntu does not provision Node, `agent-browser`, Chrome DevTools MCP, or Helm Diff. On Linux the user-tools hook installs Oh My Pi (`omp`), GrepAI, Herdr, and Crit; macOS installs them through Homebrew. OMP config is deployed from `dot_omp`.
 
+On macOS desktop profiles, Homebrew installs Obsidian for both roles and Coder Desktop for work. The Coder CLI is work-only. On Apple silicon desktops, Homebrew installs Herdr Desktop and Hammerspoon binds Option+Return to it; Intel Macs keep Ghostty on that shortcut. OmniWM reads the managed `settings.luau` and `shell/shell.luau` files.
+
 On desktop Linux personal machines, the user-tool hook installs Proton Pass CLI into `~/.local/bin`. After applying, authenticate once and enable its user service:
 
 ```sh
@@ -24,7 +26,7 @@ pass-cli login
 systemctl --user enable --now proton-pass-ssh-agent.service
 ```
 
-Fish exports `SSH_AUTH_SOCK="$HOME/.ssh/proton-pass-agent.sock"`; the systemd service creates that socket. On macOS, the existing LaunchAgent starts process-compose with the same socket path.
+Fish exports `SSH_AUTH_SOCK="$HOME/.ssh/proton-pass-agent.sock"`; the systemd service creates that socket. On personal Macs, the LaunchAgent starts process-compose with the same socket path. Work Macs use the 1Password SSH agent and do not install process-compose.
 
 ### Ubuntu work workspace
 
