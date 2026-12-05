@@ -63,6 +63,7 @@ packages:
           - hashicorp/tap/terraform
           - mysql-client@8.4
           - coder/coder/coder
+          - uv
         cask:
           - claude-code
           - 1password-cli
