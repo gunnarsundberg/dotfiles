@@ -5,3 +5,5 @@
     checksum.sha256 = "6c21936b3ccb61e85891064fc369bad743c0e3758f218b26422e78c721f8bff3"
     stripComponents = 2
     include = ["*/mods/**"]
+    # These two mods are maintained directly in the dotfiles.
+    exclude = ["*/mods/jj-menu", "*/mods/jj-workspace"]

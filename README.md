@@ -19,6 +19,8 @@ macOS and Arch/CachyOS install Node through `fnm` and install the pinned, GPG-ve
 
 On macOS desktop profiles, Homebrew installs Obsidian for both roles and Coder Desktop for work. The Coder CLI is work-only. On Apple silicon desktops, Homebrew installs Herdr Desktop and Hammerspoon binds Option+Return to it; Intel Macs keep Ghostty on that shortcut. OmniWM reads the managed `settings.luau` and `shell/shell.luau` files.
 
+Herdr's `main-jj` layout offers **New jj workspace** and **Open jj workspace** in the New Tab menu when the current folder belongs to a jj repo. Elsewhere, the menu keeps the Git worktree entries. A new jj workspace starts from the same base by default, or you can choose the current change or a local or remote bookmark from the searchable picker.
+
 On desktop Linux personal machines, the user-tool hook installs Proton Pass CLI into `~/.local/bin`. After applying, authenticate once and enable its user service:
 
 ```sh
