@@ -10,6 +10,7 @@ vim.o.signcolumn = "yes"
 vim.o.incsearch = true
 vim.o.undofile = true
 vim.o.smartindent = true
+vim.opt.termguicolors = true
 
 vim.filetype.add({
 	extension = {
