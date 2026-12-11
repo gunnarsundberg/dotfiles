@@ -25,6 +25,7 @@ vim.pack.add({
 	'https://github.com/nvim-treesitter/nvim-treesitter-textobjects',
 	'https://github.com/stevearc/oil.nvim',
 	'https://github.com/nvim-mini/mini.pick',
+	'https://github.com/nvim-mini/mini.extra',
 	'https://github.com/nvim-mini/mini.completion',
 	'https://github.com/evanphx/jjsigns.nvim',
 	'https://github.com/neovim/nvim-lspconfig',
@@ -33,6 +34,7 @@ vim.pack.add({
 })
 
 require "mini.pick".setup()
+require "mini.extra".setup()
 require "mini.completion".setup()
 require "oil".setup()
 require "jjsigns".setup()
@@ -114,6 +116,7 @@ map({ 'n', 'v', 'x' }, '<leader>d', '"+d<CR>')
 map({ 'n', 'v', 'x' }, '<leader>y', '"+y<CR>')
 map({ 'n', 'v', 'x' }, '<leader>d', '"+d<CR>')
 map('n', '<leader>f', ":Pick files<CR>")
+map('n', '<leader>s', "<cmd>Pick lsp scope='workspace_symbol_live'<CR>", { desc = 'Search workspace symbols' })
 map('n', '<leader>h', ":Pick help<CR>")
 map('n', '<leader>e', ":Oil<CR>")
 
